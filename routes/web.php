@@ -1,169 +1,202 @@
 <?php
- 
+
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\DB;
-use App\Http\Controllers\PerpustakaanController;
-use App\Http\Controllers\KategoriController;
- 
-// Route default
+use App\Models\Buku;
+use App\Models\Anggota;
+
 Route::get('/', function () {
     return view('welcome');
 });
- 
-// Route baru - return text
-Route::get('/hello', function () {
-    return 'Hello dari Laravel!';
-});
- 
-// Route dengan HTML
-Route::get('/info', function () {
-    return '<h1>Sistem Perpustakaan</h1><p>Selamat datang!</p>';
-});
- 
-// Route dengan JSON
+
+// ========== TESTING BUKU ==========
+
+// List all buku
 Route::get('/buku', function () {
-    return [
-        'judul' => 'Laravel Programming',
-        'pengarang' => 'John Doe',
-        'harga' => 150000
-    ];
-});
- 
-// Route dengan multiple parameters
-Route::get('/search/{kategori}/{keyword}', function ($kategori, $keyword) {
-    return "Cari buku kategori: $kategori dengan keyword: $keyword";
+    $bukus = Buku::all();
+
+    $html = '<h1>Daftar Buku</h1>';
+    $html .= '<a href="/buku/create">Tambah Buku</a><br /><br />';
+    $html .= '<table border="1" cellpadding="10">';
+    $html .= '<tr>
+                <th>ID</th>
+                <th>Kode</th>
+                <th>Judul</th>
+                <th>Kategori</th>
+                <th>Harga</th>
+                <th>Stok</th>
+                <th>Aksi</th>
+              </tr>';
+
+    foreach ($bukus as $buku) {
+        $html .= '<tr>';
+        $html .= '<td>' . $buku->id . '</td>';
+        $html .= '<td>' . $buku->kode_buku . '</td>';
+        $html .= '<td>' . $buku->judul . '</td>';
+        $html .= '<td>' . $buku->kategori . '</td>';
+        $html .= '<td>' . $buku->harga_format . '</td>';
+        $html .= '<td>' . $buku->stok . '</td>';
+        $html .= '<td>
+                    <a href="/buku/' . $buku->id . '">Detail</a> | 
+                    <a href="/buku/' . $buku->id . '/edit">Edit</a>
+                  </td>';
+        $html .= '</tr>';
+    }
+
+    $html .= '</table>';
+
+    return $html;
 });
 
+// Show single buku
+Route::get('/buku/{id}', function ($id) {
+    $buku = Buku::findOrFail($id);
+
+    $html = '<h1>Detail Buku</h1>';
+    $html .= '<a href="/buku">Kembali</a><br /><br />';
+    $html .= '<table border="1" cellpadding="10">';
+    $html .= '<tr><th>Field</th><th>Value</th></tr>';
+    $html .= '<tr><td>ID</td><td>' . $buku->id . '</td></tr>';
+    $html .= '<tr><td>Kode Buku</td><td>' . $buku->kode_buku . '</td></tr>';
+    $html .= '<tr><td>Judul</td><td>' . $buku->judul . '</td></tr>';
+    $html .= '<tr><td>Kategori</td><td>' . $buku->kategori . '</td></tr>';
+    $html .= '<tr><td>Pengarang</td><td>' . $buku->pengarang . '</td></tr>';
+    $html .= '<tr><td>Penerbit</td><td>' . $buku->penerbit . '</td></tr>';
+    $html .= '<tr><td>Tahun</td><td>' . $buku->tahun_terbit . '</td></tr>';
+    $html .= '<tr><td>ISBN</td><td>' . $buku->isbn . '</td></tr>';
+    $html .= '<tr><td>Harga</td><td>' . $buku->harga_format . '</td></tr>';
+    $html .= '<tr><td>Stok</td><td>' . $buku->stok . '</td></tr>';
+    $html .= '<tr><td>Tersedia?</td><td>' . ($buku->tersedia ? 'Ya' : 'Tidak') . '</td></tr>';
+    $html .= '</table>';
+
+    return $html;
+});
+
+// ========== TESTING ANGGOTA ==========
+
+// List all anggota
 Route::get('/anggota', function () {
+    $anggotas = Anggota::all();
 
-    $anggota_list = [
-        [
-            'id' => 1,
-            'kode' => 'AGT-001',
-            'nama' => 'Budi Santoso',
-            'email' => 'budi@email.com',
-            'telepon' => '081234567890',
-            'alamat' => 'Jakarta',
-            'status' => 'Aktif'
-        ],
-        [
-            'id' => 2,
-            'kode' => 'AGT-002',
-            'nama' => 'Siti Aminah',
-            'email' => 'siti@email.com',
-            'telepon' => '081234567891',
-            'alamat' => 'Bandung',
-            'status' => 'Aktif'
-        ],
-        [
-            'id' => 3,
-            'kode' => 'AGT-003',
-            'nama' => 'Andi Wijaya',
-            'email' => 'andi@email.com',
-            'telepon' => '081234567892',
-            'alamat' => 'Surabaya',
-            'status' => 'Nonaktif'
-        ],
-        [
-            'id' => 4,
-            'kode' => 'AGT-004',
-            'nama' => 'Rina Lestari',
-            'email' => 'rina@email.com',
-            'telepon' => '081234567893',
-            'alamat' => 'Semarang',
-            'status' => 'Aktif'
-        ],
-        [
-            'id' => 5,
-            'kode' => 'AGT-005',
-            'nama' => 'Dedi Kurniawan',
-            'email' => 'dedi@email.com',
-            'telepon' => '081234567894',
-            'alamat' => 'Yogyakarta',
-            'status' => 'Aktif'
-        ]
-    ];
+    $html = '<h1>Daftar Anggota</h1>';
+    $html .= '<table border="1" cellpadding="10">';
+    $html .= '<tr>
+                <th>ID</th>
+                <th>Kode</th>
+                <th>Nama</th>
+                <th>Email</th>
+                <th>Umur</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>';
 
-    return view('anggota.index', compact('anggota_list'));
+    foreach ($anggotas as $anggota) {
+        $html .= '<tr>';
+        $html .= '<td>' . $anggota->id . '</td>';
+        $html .= '<td>' . $anggota->kode_anggota . '</td>';
+        $html .= '<td>' . $anggota->nama . '</td>';
+        $html .= '<td>' . $anggota->email . '</td>';
+        $html .= '<td>' . $anggota->umur . ' tahun</td>';
+        $html .= '<td>' . $anggota->status . '</td>';
+        $html .= '<td><a href="/anggota/' . $anggota->id . '">Detail</a></td>';
+        $html .= '</tr>';
+    }
+
+    $html .= '</table>';
+
+    return $html;
 });
 
+// Show single anggota
 Route::get('/anggota/{id}', function ($id) {
+    $anggota = Anggota::findOrFail($id);
 
-    $anggota_list = [
-        1 => [
-            'id' => 1,
-            'kode' => 'AGT-001',
-            'nama' => 'Budi Santoso',
-            'email' => 'budi@email.com',
-            'telepon' => '081234567890',
-            'alamat' => 'Jakarta',
-            'status' => 'Aktif'
-        ],
-        2 => [
-            'id' => 2,
-            'kode' => 'AGT-002',
-            'nama' => 'Siti Aminah',
-            'email' => 'siti@email.com',
-            'telepon' => '081234567891',
-            'alamat' => 'Bandung',
-            'status' => 'Aktif'
-        ],
-        3 => [
-            'id' => 3,
-            'kode' => 'AGT-003',
-            'nama' => 'Andi Wijaya',
-            'email' => 'andi@email.com',
-            'telepon' => '081234567892',
-            'alamat' => 'Surabaya',
-            'status' => 'Nonaktif'
-        ],
-        4 => [
-            'id' => 4,
-            'kode' => 'AGT-004',
-            'nama' => 'Rina Lestari',
-            'email' => 'rina@email.com',
-            'telepon' => '081234567893',
-            'alamat' => 'Semarang',
-            'status' => 'Aktif'
-        ],
-        5 => [
-            'id' => 5,
-            'kode' => 'AGT-005',
-            'nama' => 'Dedi Kurniawan',
-            'email' => 'dedi@email.com',
-            'telepon' => '081234567894',
-            'alamat' => 'Yogyakarta',
-            'status' => 'Aktif'
-        ]
-    ];
+    $html = '<h1>Detail Anggota</h1>';
+    $html .= '<a href="/anggota">Kembali</a><br /><br />';
+    $html .= '<table border="1" cellpadding="10">';
+    $html .= '<tr><th>Field</th><th>Value</th></tr>';
+    $html .= '<tr><td>Kode Anggota</td><td>' . $anggota->kode_anggota . '</td></tr>';
+    $html .= '<tr><td>Nama</td><td>' . $anggota->nama . '</td></tr>';
+    $html .= '<tr><td>Email</td><td>' . $anggota->email . '</td></tr>';
+    $html .= '<tr><td>Telepon</td><td>' . $anggota->telepon . '</td></tr>';
+    $html .= '<tr><td>Alamat</td><td>' . $anggota->alamat . '</td></tr>';
+    $html .= '<tr><td>Tanggal Lahir</td><td>' . $anggota->tanggal_lahir->format('d-m-Y') . '</td></tr>';
+    $html .= '<tr><td>Umur</td><td>' . $anggota->umur . ' tahun</td></tr>';
+    $html .= '<tr><td>Jenis Kelamin</td><td>' . $anggota->jenis_kelamin . '</td></tr>';
+    $html .= '<tr><td>Pekerjaan</td><td>' . $anggota->pekerjaan . '</td></tr>';
+    $html .= '<tr><td>Tanggal Daftar</td><td>' . $anggota->tanggal_daftar->format('d-m-Y') . '</td></tr>';
+    $html .= '<tr><td>Lama Anggota</td><td>' . $anggota->lama_anggota . ' hari</td></tr>';
+    $html .= '<tr><td>Status</td><td>' . $anggota->status . '</td></tr>';
+    $html .= '</table>';
 
-    if (!isset($anggota_list[$id])) {
-        abort(404);
-    }
-
-    return view('anggota.show', ['anggota' => $anggota_list[$id]]);
+    return $html;
 });
 
-Route::get('/perpustakaan', [PerpustakaanController::class, 'index']);
-Route::get('/buku/{id}', [PerpustakaanController::class, 'show']);
-Route::get('/about', [PerpustakaanController::class, 'about']);
-Route::get('/kategori', [KategoriController::class, 'index'])
-    ->name('kategori.index');
+// ========== TEST QUERY ==========
+Route::get('/test-query', function () {
 
-Route::get('/kategori/{id}', [KategoriController::class, 'show'])
-    ->name('kategori.show');
+    $html = '<h1>Testing Query Eloquent</h1>';
 
-Route::get('/kategori/search/{keyword}', [KategoriController::class, 'search'])
-    ->name('kategori.search');
-
-// Route test koneksi database
-Route::get('/test-db', function () {
-    try {
-        DB::connection()->getPdo();
-        $dbName = DB::connection()->getDatabaseName();
-
-        return "Koneksi database berhasil!<br>Database: <strong>{$dbName}</strong>";
-    } catch (\Exception $e) {
-        return "Koneksi database gagal!<br>Error: " . $e->getMessage();
+    $html .= '<h3>Buku Tersedia</h3><ul>';
+    foreach (Buku::tersedia()->get() as $buku) {
+        $html .= '<li>' . $buku->judul . '</li>';
     }
+    $html .= '</ul>';
+
+    $html .= '<h3>Buku Programming</h3><ul>';
+    foreach (Buku::kategori('Programming')->get() as $buku) {
+        $html .= '<li>' . $buku->judul . '</li>';
+    }
+    $html .= '</ul>';
+
+    $html .= '<h3>Anggota Aktif</h3><ul>';
+    foreach (Anggota::aktif()->get() as $a) {
+        $html .= '<li>' . $a->nama . '</li>';
+    }
+    $html .= '</ul>';
+
+    return $html;
+});
+
+// ========== ACCESSOR + SCOPE TEST ==========
+Route::get('/test-accessor-scope', function () {
+
+    $html = '<h1>Testing Accessor & Scope</h1>';
+
+    // BUKU
+    $html .= '<h2>Buku</h2>';
+
+    $html .= '<h3>Status Stok Badge</h3><ul>';
+    foreach (Buku::all() as $buku) {
+        $html .= '<li>' . $buku->judul . ' - ' . $buku->status_stok_badge . '</li>';
+    }
+    $html .= '</ul>';
+
+    $html .= '<h3>Buku Terbaru</h3><ul>';
+    foreach (Buku::terbaru()->get() as $buku) {
+        $html .= '<li>' . $buku->judul . '</li>';
+    }
+    $html .= '</ul>';
+
+    $html .= '<h3>Buku Stok Menipis</h3><ul>';
+    foreach (Buku::stokMenipis()->get() as $buku) {
+        $html .= '<li>' . $buku->judul . '</li>';
+    }
+    $html .= '</ul>';
+
+    // ANGGOTA
+    $html .= '<h2>Anggota</h2>';
+
+    $html .= '<h3>Status + Kategori Usia</h3><ul>';
+    foreach (Anggota::all() as $a) {
+        $html .= '<li>' . $a->nama . ' - ' . $a->status_badge . ' - ' . $a->kategori_usia . '</li>';
+    }
+    $html .= '</ul>';
+
+    $html .= '<h3>Terdaftar Bulan Ini</h3><ul>';
+    foreach (Anggota::terdaftarBulanIni()->get() as $a) {
+        $html .= '<li>' . $a->nama . '</li>';
+    }
+    $html .= '</ul>';
+
+    return $html;
 });
